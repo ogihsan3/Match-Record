@@ -1,0 +1,2430 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>𝗥𝗘𝗦𝗨𝗟𝗧 𝗟𝗢𝗚</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #14151a;
+      color: #e0e0e0;
+      padding-bottom: 90px;
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    /* トップバー */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px;
+      background: #1d1e26;
+      border-bottom: 1px solid #2d2f3d;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .top-bar h1 {
+      font-size: 18px;
+      font-weight: 600;
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+      flex-grow: 1;
+      text-align: center;
+    }
+    .back-btn { background: none; border: none; color: #00e5ff; font-size: 16px; font-weight: 600; cursor: pointer; display: none; }
+
+    /* メイン画面切替用タブ */
+    .main-nav-tabs {
+      display: flex;
+      background: #232430;
+      margin: 15px;
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid #323445;
+    }
+    .main-nav-tab {
+      flex: 1;
+      padding: 10px;
+      text-align: center;
+      background: none;
+      border: none;
+      color: #888;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border-radius: 8px;
+      transition: all 0.2s ease;
+    }
+    .main-nav-tab.active {
+      background: #2d2f40;
+      color: #00e5ff;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+    }
+
+    /* 期間選択フィルター用スタイル */
+    .filter-card {
+      background: #232430;
+      margin: 15px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid #3a3d52;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    .filter-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #00e5ff;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .filter-title svg {
+      width: 16px;
+      height: 16px;
+      fill: #00e5ff;
+      flex-shrink: 0;
+    }
+    .filter-inputs-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .date-input-wrapper {
+      flex: 1;
+      position: relative;
+      background: #181920;
+      border-radius: 8px;
+      border: 1px solid #3a3d52;
+      display: flex;
+      align-items: center;
+      padding: 0 8px;
+      transition: border-color 0.2s;
+    }
+    .date-input-wrapper:focus-within {
+      border-color: #00e5ff;
+    }
+    .date-input-wrapper svg {
+      width: 14px;
+      height: 14px;
+      fill: #888;
+      margin-right: 6px;
+      flex-shrink: 0;
+    }
+    .filter-inputs-row input[type="date"] {
+      width: 100%;
+      padding: 8px 0;
+      border: none;
+      background: transparent;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 600;
+      outline: none;
+      color-scheme: dark;
+    }
+    .filter-inputs-row span {
+      font-size: 12px;
+      color: #888;
+      font-weight: 600;
+    }
+    .filter-btn-reset {
+      background: #323546;
+      border: 1px solid #4d5166;
+      color: #ffffff;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+      flex-shrink: 0;
+    }
+    .filter-btn-reset:hover {
+      background: #3d4156;
+    }
+
+    /* サマリーカード */
+    .summary-card {
+      background: #232430;
+      margin: 15px;
+      padding: 15px;
+      border-radius: 12px;
+      border: 1px solid #323445;
+    }
+    .summary-title { font-size: 14px; font-weight: 600; color: #ffffff; text-shadow: 0 1px 2px rgba(0,0,0,0.8); margin-bottom: 10px; }
+    .stats-grid { display: flex; justify-content: space-around; text-align: center; }
+    .stat-value { font-size: 18px; font-weight: 600; color: #ffffff; text-shadow: 0 1px 2px rgba(0,0,0,0.8); }
+    .stat-label { font-size: 11px; font-weight: 600; color: #ffffff; text-shadow: 0 1px 2px rgba(0,0,0,0.8); margin-top: 2px; }
+
+    /* デッキ割合カード用スタイル */
+    .deck-share-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 8px;
+    }
+    .deck-share-item {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: #181920;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #3a3d52;
+      cursor: pointer;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .deck-share-item:hover, .deck-share-item:active {
+      background: #222430;
+      border-color: #00e5ff;
+    }
+    .deck-share-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .deck-share-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .deck-share-thumb {
+      width: 28px;
+      height: 39px;
+      object-fit: cover;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+      flex-shrink: 0;
+      background: #2b2d3d;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 8px;
+      color: #888;
+    }
+    .deck-share-info {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      color: #ffffff;
+      width: 100%;
+    }
+    
+    .deck-share-details-grid {
+      display: grid;
+      grid-template-columns: auto auto;
+      justify-content: space-between;
+      gap: 4px 16px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #a0a0b0;
+      margin-top: 2px;
+    }
+
+    /* 一覧リスト */
+    .section-title { font-size: 13px; font-weight: 600; color: #ffffff; text-shadow: 0 1px 2px rgba(0,0,0,0.8); padding: 0 15px 8px; }
+    .item-list { padding: 0 15px; }
+    .session-item {
+      background: #232430;
+      padding: 14px 16px;
+      border-radius: 12px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border: 1px solid #323445;
+      cursor: pointer;
+    }
+    .session-info { display: flex; flex-direction: column; }
+    .session-name { font-size: 16px; font-weight: 600; color: #ffffff; text-shadow: 0 1px 2px rgba(0,0,0,0.8); }
+    .session-sub { font-size: 12px; font-weight: 600; color: #ffffff; text-shadow: 0 1px 2px rgba(0,0,0,0.8); margin-top: 4px; }
+    .session-badge {
+      background: #2d2f40;
+      color: #00e5ff;
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .empty-state { text-align: center; padding: 40px 20px; color: #ffffff; font-weight: 600; text-shadow: 0 1px 2px rgba(0,0,0,0.8); }
+    .empty-state p { margin-bottom: 15px; font-size: 14px; }
+
+    /* FAB ＆ 画面下部のコンテナ */
+    .bottom-actions-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 20;
+      transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+    .bottom-actions-container.hidden {
+      transform: translateY(100px);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .fab {
+      width: 56px;
+      height: 56px;
+      background: #ffffff;
+      color: #121216;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      font-weight: 600;
+      border: none;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+      cursor: pointer;
+    }
+
+    /* モーダル共通調整 */
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.7);
+      display: none;
+      justify-content: center;
+      align-items: flex-end;
+      z-index: 100;
+    }
+    .modal-sheet {
+      background: #232430;
+      width: 100%;
+      max-width: 480px;
+      border-radius: 20px 20px 0 0;
+      padding: 10px 20px 20px;
+      animation: slideUp 0.2s ease-out;
+      max-height: 94vh;
+      overflow-y: auto;
+      border: none;
+      box-shadow: none;
+      outline: none;
+    }
+    .modal-sheet.tall-modal {
+      max-height: 94vh;
+      height: 85vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .modal-sheet.tall-modal .form-group-flex {
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .modal-sheet.tall-modal textarea {
+      flex-grow: 1;
+      min-height: 300px;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .modal-title { font-size: 16px; font-weight: 600; color: #ffffff; text-shadow: 0 1px 2px rgba(0,0,0,0.8); }
+    .close-btn { background: none; border: none; color: #ffffff; font-size: 20px; font-weight: 600; cursor: pointer; padding: 5px; text-shadow: 0 1px 2px rgba(0,0,0,0.8); }
+
+    .form-group { margin-bottom: 8px; }
+    .form-group label { display: block; font-size: 11px; font-weight: 600; color: #ffffff; text-shadow: 0 1px 2px rgba(0,0,0,0.8); margin-bottom: 3px; }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid #3a3d52;
+      background: #181920;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    #noteModalArea {
+      font-size: 15.4px;
+      line-height: 1.5;
+    }
+
+    .form-group input::placeholder, .form-group textarea::placeholder {
+      color: #888888;
+      font-weight: normal;
+    }
+    .btn-submit {
+      width: 100%;
+      padding: 12px;
+      color: #FFFFFF;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 15px;
+      cursor: pointer;
+      margin-top: 8px;
+      flex-shrink: 0;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+      background: linear-gradient(to bottom, #1dd1ff, #00b8e6);
+    }
+
+    /* セグメントコントロール */
+    .segment-container {
+      display: flex;
+      background: #181920;
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid #3a3d52;
+      gap: 4px;
+    }
+    .segment-btn {
+      flex: 1;
+      padding: 9px;
+      text-align: center;
+      background: transparent;
+      border: 1px solid transparent;
+      color: #888;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border-radius: 6px;
+      outline: none;
+    }
+    .segment-btn.active-first {
+      background: rgba(180, 50, 50, 0.85);
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+      border: 1px solid rgba(255, 100, 100, 0.5);
+    }
+    .segment-btn.active-second {
+      background: rgba(40, 100, 180, 0.85);
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+      border: 1px solid rgba(100, 180, 255, 0.5);
+    }
+    .segment-btn.active-win {
+      background: rgba(30, 100, 200, 0.75);
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+      border: 1px solid rgba(0, 180, 255, 0.6);
+    }
+    .segment-btn.active-lose {
+      background: rgba(180, 30, 50, 0.75);
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+      border: 1px solid rgba(255, 80, 100, 0.6);
+    }
+    .segment-btn.active-draw {
+      background: rgba(80, 80, 100, 0.75);
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+      border: 1px solid rgba(160, 160, 180, 0.6);
+    }
+    .segment-btn.active-bye {
+      background: rgba(120, 50, 180, 0.85);
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+      border: 1px solid rgba(180, 100, 255, 0.6);
+    }
+
+    /* ステージ選択タブ用 */
+    .stage-tabs {
+      display: flex;
+      background: #181920;
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid #3a3d52;
+      margin-bottom: 6px;
+    }
+    .stage-tab {
+      flex: 1;
+      padding: 6px;
+      text-align: center;
+      background: transparent;
+      border: 1px solid transparent;
+      color: #888;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border-radius: 6px;
+      outline: none;
+    }
+    .stage-tab.active {
+      background: #2d2f40;
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    /* キーカード画像プレビュー/ボタン */
+    .keycard-input-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #181920;
+      padding: 4px 8px;
+      border-radius: 8px;
+      border: 1px solid #3a3d52;
+      flex-wrap: wrap;
+    }
+    .keycard-preview-thumb {
+      width: 28px;
+      height: 38px;
+      object-fit: cover;
+      border-radius: 4px;
+      background: #2b2d3d;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 600;
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+      flex-shrink: 0;
+    }
+    .keycard-btn {
+      background: #2d2f40;
+      color: #00e5ff;
+      border: 1px solid #3a3d52;
+      padding: 5px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .keycard-remove-btn {
+      background: #402d2d;
+      color: #ff5252;
+      border: 1px solid #523a3a;
+      padding: 5px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      display: none;
+    }
+
+    /* 保存済み画像選択グリッド */
+    .saved-images-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      max-height: 300px;
+      overflow-y: auto;
+      padding: 5px;
+    }
+    .saved-image-item {
+      aspect-ratio: 3/4;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 2px solid #3a3d52;
+      cursor: pointer;
+      background: #181920;
+    }
+    .saved-image-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* カスタムチェックボックス */
+    .color-checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+      margin-bottom: 0;
+      position: relative;
+      padding-left: 20px;
+    }
+    .color-checkbox-label input[type="checkbox"] {
+      position: absolute;
+      opacity: 0;
+      cursor: pointer;
+      height: 0;
+      width: 0;
+    }
+    .custom-checkbox {
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      height: 14px;
+      width: 14px;
+      background-color: #2b2d3d;
+      border: 1px solid #555;
+      border-radius: 3px;
+    }
+    .color-checkbox-label input[type="checkbox"]:checked ~ .custom-checkbox.col-hikari { background-color: #f5e676; border-color: #f5e676; }
+    .color-checkbox-label input[type="checkbox"]:checked ~ .custom-checkbox.col-mizu { background-color: #2196f3; border-color: #2196f3; }
+    .color-checkbox-label input[type="checkbox"]:checked ~ .custom-checkbox.col-yami { background-color: #9c27b0; border-color: #9c27b0; }
+    .color-checkbox-label input[type="checkbox"]:checked ~ .custom-checkbox.col-hi { background-color: #f44336; border-color: #f44336; }
+    .color-checkbox-label input[type="checkbox"]:checked ~ .custom-checkbox.col-shizen { background-color: #4caf50; border-color: #4caf50; }
+
+    .custom-checkbox:after {
+      content: "";
+      position: absolute;
+      display: none;
+    }
+    .color-checkbox-label input[type="checkbox"]:checked ~ .custom-checkbox:after {
+      display: block;
+    }
+    .color-checkbox-label .custom-checkbox:after {
+      left: 4px;
+      top: 1px;
+      width: 3px;
+      height: 7px;
+      border: solid #121216;
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+    }
+
+    /* 対戦履歴モーダル用リストスタイル */
+    .deck-history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 10px;
+      max-height: 60vh;
+      overflow-y: auto;
+    }
+    .deck-history-item {
+      background: #181920;
+      border: 1px solid #3a3d52;
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .deck-history-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .deck-history-date {
+      font-size: 11px;
+      color: #888;
+    }
+    .deck-history-session {
+      font-size: 13px;
+      font-weight: 600;
+      color: #ffffff;
+    }
+    .deck-history-meta {
+      font-size: 11px;
+      color: #a0a0b0;
+    }
+
+    /* 生成画像エリアのCSS */
+    #card-preview {
+      background: linear-gradient(180deg, #2b1d3d 0%, #1a1528 50%, #13101c 100%);
+      color: #ffffff;
+      padding: 16px 10px;
+      border-radius: 0;
+      border: none;
+      margin: 0;
+      box-shadow: none;
+      overflow: hidden;
+      width: 100%;
+    }
+
+    .preview-header { margin-bottom: 14px; text-align: center; }
+    
+    .event-date {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.03) 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      padding: 8px 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    }
+    .event-title-export { display: none; }
+
+    /* --- 画像出力時のアスペクト比固定設定 --- */
+    #card-preview.for-export {
+      margin: 0;
+      border-radius: 0;
+      border: none;
+      box-shadow: none;
+      padding: 24px 16px;
+      width: 480px;
+      height: auto;
+      aspect-ratio: auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      box-sizing: border-box;
+    }
+    #card-preview.for-export .preview-header { text-align: center; margin-bottom: 16px; }
+    #card-preview.for-export .event-title-export { display: block; font-size: 22px; font-weight: 600; color: #ffffff; text-shadow: 0 1px 2px rgba(0,0,0,0.8); margin-bottom: 6px; }
+
+    .pnote-score-card {
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.03) 100%);
+      border-radius: 12px;
+      padding: 14px 16px;
+      text-align: center;
+      margin-bottom: 16px;
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    }
+    .pnote-score-label { font-size: 14px; font-weight: 600; color: #ffffff; text-shadow: 0 1px 2px rgba(0,0,0,0.8); margin-bottom: 4px; letter-spacing: 1px; }
+    
+    .pnote-score-value { 
+      font-size: 32px; 
+      font-weight: 700; 
+      font-family: "Rounded Mplus 1c", "Quicksand", "Arial Rounded MT Bold", -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #ffffff; 
+      text-shadow: 0 2px 4px rgba(0,0,0,0.4); 
+      letter-spacing: 3px; 
+    }
+
+    .deck-image-container {
+      margin-bottom: 16px;
+      text-align: center;
+      cursor: pointer;
+      background: #ffffff;
+      padding: 6px;
+      border-radius: 12px;
+      box-shadow: inset 0 0 8px rgba(0,0,0,0.2);
+    }
+    .deck-image-container img {
+      max-width: 100%;
+      border-radius: 8px;
+      display: block;
+      margin: 0 auto;
+    }
+    .deck-image-placeholder {
+      background: rgba(255, 255, 255, 0.05);
+      border: 2px dashed rgba(255, 255, 255, 0.2);
+      border-radius: 8px;
+      padding: 18px;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 600;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+    }
+
+    .match-table-container {
+      background: rgba(0, 0, 0, 0.25);
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    }
+    .match-table { width: 100%; border-collapse: collapse; }
+    
+    .match-table th { 
+      font-size: 11px; 
+      font-weight: 600; 
+      color: #ffffff; 
+      text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+      padding: 10px 2px; 
+      background: rgba(255, 255, 255, 0.08); 
+      border-bottom: 1.5px solid rgba(255, 255, 255, 0.18);
+      vertical-align: middle;
+    }
+
+    .match-table td { 
+      padding: 8px 2px; 
+      font-size: 12px; 
+      vertical-align: middle; 
+      background: rgba(255, 255, 255, 0.02);
+      line-height: 1.2;
+    }
+    
+    .match-table tr:not(:last-child) td {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .col-round { width: 38px; text-align: center; }
+    
+    .round-cell-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    
+    .round-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+
+    .final-badge-label {
+      font-size: 8px;
+      font-weight: 600;
+      color: #ffca28;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+      white-space: nowrap;
+    }
+
+    .col-turn { width: 44px; text-align: center; }
+    .turn-badge {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 4px 4px;
+      border-radius: 6px;
+      display: inline-block;
+      color: #ffffff !important;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+    .first-turn { background: rgba(180, 50, 50, 0.75); }
+    .second-turn { background: rgba(40, 100, 180, 0.75); }
+    .bye-turn { background: rgba(120, 50, 180, 0.75); }
+
+    .col-opp { text-align: left; padding-left: 4px !important; cursor: pointer; }
+    .col-result { width: 84px; text-align: center; }
+
+    .opp-cell-content {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .keycard-thumb {
+      width: 24px;
+      height: 33px;
+      object-fit: cover;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+      flex-shrink: 0;
+      display: block;
+    }
+
+    .deck-badge-container {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 6px;
+      padding: 4px 6px 4px 4px;
+      line-height: 1;
+      max-width: 100%;
+    }
+    .deck-color-bar {
+      display: inline-block;
+      width: 5px;
+      height: 12px;
+      border-radius: 2px;
+      margin-right: 4px;
+      flex-shrink: 0;
+    }
+    .deck-name-text {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #ffffff !important;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+      white-space: nowrap;
+    }
+
+    .result-container {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 2px;
+      width: 100%;
+    }
+
+    .win {
+      color: #ffffff; font-weight: 600; text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+      background: rgba(30, 100, 200, 0.55);
+      border: 1.5px solid rgba(0, 180, 255, 0.6);
+      border-radius: 6px; padding: 3px 6px; font-size: 10px;
+      display: inline-block;
+      min-width: 42px;
+      text-align: center;
+      box-shadow: 0 2px 6px rgba(0, 120, 255, 0.2);
+    }
+    .lose {
+      color: #ffffff; font-weight: 600; text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+      background: rgba(180, 30, 50, 0.55);
+      border: 1.5px solid rgba(255, 80, 100, 0.6);
+      border-radius: 6px; padding: 3px 6px; font-size: 10px;
+      display: inline-block;
+      min-width: 42px;
+      text-align: center;
+      box-shadow: 0 2px 6px rgba(255, 0, 50, 0.2);
+    }
+    .draw {
+      color: #ffffff; font-weight: 600; text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+      background: rgba(80, 80, 100, 0.55);
+      border: 1.5px solid rgba(160, 160, 180, 0.6);
+      border-radius: 6px; padding: 3px 6px; font-size: 10px;
+      display: inline-block;
+      min-width: 42px;
+      text-align: center;
+    }
+    
+    .note-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 12px;
+      padding: 0;
+      margin: 0;
+      line-height: 1;
+      opacity: 0.9;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    /* アクションボタンの調整 */
+    .action-buttons-wrapper {
+      margin: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .btn-action { 
+      width: 100%; 
+      padding: 14px; 
+      background: #0ea5e9; 
+      color: #fff; 
+      border: none; 
+      border-radius: 8px; 
+      font-weight: 600; 
+      font-size: 15px; 
+      text-shadow: 0 1px 2px rgba(0,0,0,0.8); 
+      cursor: pointer; 
+      text-align: center;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+      touch-action: manipulation;
+      will-change: transform;
+    }
+    .btn-action:focus, .btn-action:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.4);
+    }
+    .btn-action:active {
+      transform: scale(0.98);
+    }
+
+    .btn-save { 
+      background: linear-gradient(135deg, #323546 0%, #1f212b 100%); 
+      border: 1px solid #4d5166;
+    }
+    .btn-save:focus, .btn-save:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(77, 81, 102, 0.5);
+    }
+    
+    /* 削除ボタンセクション */
+    .delete-section-wrapper {
+      margin: 20px 15px 40px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding-top: 20px;
+      text-align: center;
+    }
+    .btn-delete-link { 
+      background: none;
+      border: none;
+      color: #ef4444;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+      opacity: 0.8;
+      transition: opacity 0.2s;
+    }
+    .btn-delete-link:hover {
+      opacity: 1;
+    }
+
+    .del-btn { background: none; border: none; color: #ffffff; font-size: 16px; font-weight: 600; cursor: pointer; padding: 5px; text-shadow: 0 1px 2px rgba(0,0,0,0.8); }
+    
+    .btn-note-save { background: #2e7d32; color: #ffffff; }
+    .btn-note-clear { background: #c62828; color: #ffffff; margin-top: 8px; }
+  
+    /* JSONバックアップ・復元カード */
+    .backup-card {
+      background: #232430;
+      margin: 15px;
+      padding: 12px 15px;
+      border-radius: 12px;
+      border: 1px solid #323445;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .backup-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #a0a0b0;
+    }
+    .backup-btns {
+      display: flex;
+      gap: 8px;
+    }
+    .btn-json {
+      background: #2d2f40;
+      border: 1px solid #4d5166;
+      color: #00e5ff;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-json:hover {
+      background: #383b50;
+    }
+
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <button class="back-btn" id="backBtn" onclick="goBackToPrevious()">← 戻る</button>
+    <h1 id="pageTitle">𝗥𝗘𝗦𝗨𝗟𝗧 𝗟𝗢𝗚</h1>
+    <div style="width: 24px;"></div>
+  </div>
+
+  <!-- トップ画面 -->
+  <div id="viewTopContainer">
+    <div class="main-nav-tabs">
+      <button class="main-nav-tab active" id="tabSessionList" onclick="switchMainTab('list')">大会一覧</button>
+      <button class="main-nav-tab" id="tabDeckShare" onclick="switchMainTab('share')">対戦デッキ割合</button>
+    </div>
+
+    <!-- 大会一覧タブの中身 -->
+    <div id="subViewSessionList">
+      <div class="summary-card">
+        <div class="summary-title">トータル戦績</div>
+        <div class="stats-grid">
+          <div><div class="stat-value" id="statTotalSessions">0</div><div class="stat-label">大会数</div></div>
+          <div><div class="stat-value" id="statTotalMatches">0</div><div class="stat-label">試合数</div></div>
+          <div><div class="stat-value" id="statTotalRecord">0-0-0</div><div class="stat-label">戦績</div></div>
+          <div><div class="stat-value" id="statTurnRecord">0-0</div><div class="stat-label">先攻-後攻</div></div>
+        </div>
+      </div>
+
+
+      <div class="backup-card">
+        <div class="backup-label">データ移行・バックアップ</div>
+        <div class="backup-btns">
+          <button type="button" class="btn-json" onclick="exportSessionsJson()">JSON保存</button>
+          <button type="button" class="btn-json" onclick="triggerImportSessionsJson()">JSON読込</button>
+          <input type="file" id="importSessionsFileInput" accept=".json,application/json" style="display:none;" onchange="handleImportSessionsJson(event)">
+        </div>
+      </div>
+
+      <div class="section-title">大会（セッション）一覧</div>
+      <div class="item-list" id="sessionListContainer"></div>
+    </div>
+
+    <!-- 対戦デッキ割合タブの中身 -->
+    <div id="subViewDeckShare" style="display: none;">
+      <!-- 期間選択フィルターカード -->
+      <div class="filter-card">
+        <div class="filter-title">
+          <svg viewBox="0 0 24 24"><path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zM9 14H7v-2h2v2zm4 0h-2v-2h2v2zm4 0h-2v-2h2v2zm-8 4H7v-2h2v2zm4 0h-2v-2h2v2zm4 0h-2v-2h2v2z"/></svg>
+          表示期間の選択
+        </div>
+        <div class="filter-inputs-row">
+          <div class="date-input-wrapper">
+            <svg viewBox="0 0 24 24"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11z"/></svg>
+            <input type="date" id="filterStartDate" onchange="renderDeckShareView()">
+          </div>
+          <span>〜</span>
+          <div class="date-input-wrapper">
+            <svg viewBox="0 0 24 24"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11z"/></svg>
+            <input type="date" id="filterEndDate" onchange="renderDeckShareView()">
+          </div>
+          <button class="filter-btn-reset" onclick="resetDeckShareFilter()">全期間</button>
+        </div>
+      </div>
+
+      <div class="summary-card">
+        <div class="summary-title" id="deckShareSummaryTitle">対戦デッキ別データ</div>
+        <div class="deck-share-list" id="deckShareListContainer"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 大会詳細画面 -->
+  <div id="viewSessionDetail" style="display: none;">
+    <div id="card-preview">
+      <div class="preview-header" id="previewHeader">
+        <div class="event-title-export" id="dispEventNameExport">---</div>
+        <div class="event-date" id="dispEventDate">----.--.--</div>
+      </div>
+
+      <div class="deck-image-container" id="deckImageContainer" onclick="triggerDeckImageUpload()">
+        <div id="deckImageDisplay">
+          <div class="deck-image-placeholder">📷 デッキ画像を登録（タップ）</div>
+        </div>
+        <input type="file" id="deckFileInput" accept="image/*" style="display: none;" onchange="handleDeckImageSelected(event)">
+      </div>
+
+      <div class="pnote-score-card">
+        <div class="pnote-score-label">戦績</div>
+        <div class="pnote-score-value" id="dispScore">0 - 0</div>
+      </div>
+
+      <div class="match-table-container">
+        <table class="match-table">
+          <thead>
+            <tr>
+              <th style="width: 38px;">回戦</th>
+              <th style="width: 44px;">先後</th>
+              <th style="text-align: left; padding-left: 4px;">対戦相手</th>
+              <th style="width: 84px;">結果</th>
+            </tr>
+          </thead>
+          <tbody id="matchRows"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- アクションボタン -->
+    <div class="action-buttons-wrapper">
+      <button class="btn-action" onclick="openAddMatchModal()">＋ 対戦結果を追加</button>
+      <button class="btn-action btn-save" onclick="generateImage()">画像を生成して保存</button>
+    </div>
+
+    <!-- 削除ボタン -->
+    <div class="delete-section-wrapper">
+      <button class="btn-delete-link" onclick="deleteCurrentSession()">この大会を削除する</button>
+    </div>
+  </div>
+
+  <!-- 画面下部のフローティングボタン -->
+  <div class="bottom-actions-container" id="bottomActionsContainer">
+    <button class="fab" id="fabBtn" onclick="handleFabClick()">＋</button>
+  </div>
+
+  <!-- モーダル: 大会作成 -->
+  <div class="modal-overlay" id="modalCreateSession" onclick="handleOverlayClick(event, 'modalCreateSession')">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div class="modal-title">セッション作成</div>
+        <button class="close-btn" onclick="closeModal('modalCreateSession')">✕</button>
+      </div>
+      <div class="form-group">
+        <label>セッション名（大会名）</label>
+        <input type="text" id="inputSessionName" placeholder="例: 飛梅CS, トレカライブ">
+      </div>
+      <div class="form-group">
+        <label>日付</label>
+        <input type="date" id="inputSessionDate">
+      </div>
+      <button class="btn-submit" onclick="createSession()">保存して開始</button>
+    </div>
+  </div>
+
+  <!-- モーダル: 対戦追加 -->
+  <div class="modal-overlay" id="modalAddMatch" onclick="handleOverlayClick(event, 'modalAddMatch')">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div class="modal-title" id="matchModalTitle">対戦結果を追加</div>
+        <button class="close-btn" onclick="closeModal('modalAddMatch')">✕</button>
+      </div>
+
+      <!-- 予選 / 本戦 切り替えタブ -->
+      <div class="stage-tabs">
+        <button type="button" class="stage-tab active" id="tabQualifier" onclick="switchStage('qualifier')">予選</button>
+        <button type="button" class="stage-tab" id="tabFinal" onclick="switchStage('final')">本戦（トーナメント）</button>
+      </div>
+
+      <!-- 本戦専用のラウンド選択 -->
+      <div class="form-group" id="finalRoundGroup" style="display: none;">
+        <label>本戦のラウンド</label>
+        <select id="selectFinalRound">
+          <option value="本戦1回戦">本戦1回戦</option>
+          <option value="準々決勝">準々決勝</option>
+          <option value="準決勝">準決勝</option>
+          <option value="3位決定戦">3位決定戦</option>
+          <option value="決勝">決勝</option>
+        </select>
+      </div>
+
+      <!-- 通常/不戦勝 切り替えタブ -->
+      <div class="form-group" style="margin-bottom: 8px;">
+        <label>記録の種類</label>
+        <div class="segment-container">
+          <button type="button" class="segment-btn active-win" id="recordTypeNormal" onclick="switchRecordType('normal')">通常対戦</button>
+          <button type="button" class="segment-btn" id="recordTypeBye" onclick="switchRecordType('bye')">不戦勝</button>
+        </div>
+      </div>
+
+      <div class="form-group" id="oppDeckGroup">
+        <label>対戦相手のデッキ名</label>
+        <input type="text" id="inputOppDeck" list="pastDeckNames" placeholder="例: アナマルル, 4Cリバース" autocomplete="off">
+        <datalist id="pastDeckNames"></datalist>
+      </div>
+      
+      <div class="form-group" id="colorSettingsGroup">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 2px;">
+          <label style="margin-bottom: 0;">色設定 (自動判別されない場合や上書き用)</label>
+          <label style="display: flex; align-items: center; gap: 4px; cursor: pointer; font-size: 11px; color: #00e5ff; margin-bottom: 0; font-weight: 600; text-shadow: 0 1px 2px rgba(0,0,0,0.8);">
+            <input type="checkbox" id="toggleManualColor" onchange="toggleManualColorInputs()" style="width: auto; cursor: pointer;"> 手動で色を設定
+          </label>
+        </div>
+        <div id="manualColorContainer" style="display: flex; gap: 10px; align-items: center; background: #181920; padding: 4px 10px; border-radius: 8px; border: 1px solid #3a3d52; opacity: 0.5; pointer-events: none;">
+          <label class="color-checkbox-label">
+            <input type="checkbox" name="manualColor" value="光"><span class="custom-checkbox col-hikari"></span>光
+          </label>
+          <label class="color-checkbox-label">
+            <input type="checkbox" name="manualColor" value="水"><span class="custom-checkbox col-mizu"></span>水
+          </label>
+          <label class="color-checkbox-label">
+            <input type="checkbox" name="manualColor" value="闇"><span class="custom-checkbox col-yami"></span>闇
+          </label>
+          <label class="color-checkbox-label">
+            <input type="checkbox" name="manualColor" value="火"><span class="custom-checkbox col-hi"></span>火
+          </label>
+          <label class="color-checkbox-label">
+            <input type="checkbox" name="manualColor" value="自然"><span class="custom-checkbox col-shizen"></span>自然
+          </label>
+        </div>
+      </div>
+
+      <div class="form-group" id="keycardGroup">
+        <label>相手のキーカード画像 (任意)</label>
+        <div class="keycard-input-wrapper">
+          <div class="keycard-preview-thumb" id="keycardThumbView">なし</div>
+          <button type="button" class="keycard-btn" onclick="document.getElementById('keycardFileInput').click()">新規選択</button>
+          <button type="button" class="keycard-btn" onclick="openSavedImagesModal()">保存済みから選ぶ</button>
+          <button type="button" class="keycard-remove-btn" id="keycardRemoveBtn" onclick="removeKeyCardImage()">削除</button>
+          <input type="file" id="keycardFileInput" accept="image/*" style="display:none;" onchange="handleKeyCardImageSelected(event)">
+        </div>
+      </div>
+
+      <!-- 先攻 / 後攻 -->
+      <div class="form-group" id="turnGroup">
+        <label>先攻 / 後攻</label>
+        <div class="segment-container">
+          <button type="button" class="segment-btn" id="turnBtnFirst" onclick="setTurnValue('先攻')">先攻</button>
+          <button type="button" class="segment-btn" id="turnBtnSecond" onclick="setTurnValue('後攻')">後攻</button>
+        </div>
+        <input type="hidden" id="selectTurn" value="先攻">
+      </div>
+
+      <!-- 勝敗 -->
+      <div class="form-group" id="resultGroup" style="margin-bottom: 16px;">
+        <label>勝敗</label>
+        <div class="segment-container">
+          <button type="button" class="segment-btn" id="resultBtnWin" onclick="setResultValue('WIN')">WIN</button>
+          <button type="button" class="segment-btn" id="resultBtnDraw" onclick="setResultValue('DRAW')">DRAW</button>
+          <button type="button" class="segment-btn" id="resultBtnLose" onclick="setResultValue('LOSE')">LOSE</button>
+        </div>
+        <input type="hidden" id="selectResult" value="WIN">
+      </div>
+
+      <button class="btn-submit" id="btnSaveMatch" onclick="saveMatch()">保存する</button>
+      <button class="btn-submit btn-note-clear" id="btnDeleteMatch" style="display: none; margin-top: 6px;" onclick="deleteMatch()">この試合を削除</button>
+    </div>
+  </div>
+
+  <!-- モーダル: 保存済み画像選択 -->
+  <div class="modal-overlay" id="modalSavedImages" onclick="handleSavedImagesOverlayClick(event)">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div class="modal-title">保存済み画像から選択</div>
+        <button class="close-btn" onclick="closeSavedImagesModal()">✕</button>
+      </div>
+      <div class="saved-images-grid" id="savedImagesGridContainer"></div>
+    </div>
+  </div>
+
+  <!-- モーダル: メモ編集 -->
+  <div class="modal-overlay" id="modalViewNote" onclick="handleOverlayClick(event, 'modalViewNote')">
+    <div class="modal-sheet tall-modal">
+      <div class="modal-header">
+        <div class="modal-title" id="noteModalTitle">メモ編集</div>
+        <button class="close-btn" onclick="closeModal('modalViewNote')">✕</button>
+      </div>
+      <div class="form-group form-group-flex">
+        <textarea id="noteModalArea" placeholder="メモを入力してください..."></textarea>
+      </div>
+      <button class="btn-submit btn-note-save" onclick="saveNote()">メモを保存</button>
+      <button class="btn-submit btn-note-clear" onclick="clearNote()">メモを消去</button>
+    </div>
+  </div>
+
+  <!-- モーダル: デッキ別対戦履歴 -->
+  <div class="modal-overlay" id="modalDeckHistory" onclick="handleOverlayClick(event, 'modalDeckHistory')">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div class="modal-title" id="deckHistoryModalTitle">対戦履歴</div>
+        <button class="close-btn" onclick="closeModal('modalDeckHistory')">✕</button>
+      </div>
+      <div class="deck-history-list" id="deckHistoryListContainer"></div>
+    </div>
+  </div>
+
+  <script>
+    /* --- IndexedDB 共通ヘルパー --- */
+    const DB_NAME = 'DMResultLogDB';
+    const DB_VERSION = 1;
+    const STORE_NAME = 'app_data';
+    const KEY_SESSIONS = 'dm_sessions';
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open(DB_NAME, DB_VERSION);
+        request.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME);
+          }
+        };
+        request.onsuccess = (e) => resolve(e.target.result);
+        request.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    async function loadSessionsFromIDB() {
+      try {
+        const db = await openDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, 'readonly');
+          const store = tx.objectStore(STORE_NAME);
+          const req = store.get(KEY_SESSIONS);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => reject(req.error);
+        });
+      } catch (e) {
+        console.error("IndexedDB Load Error:", e);
+        return null;
+      }
+    }
+
+    async function saveSessionsToIDB(data) {
+      try {
+        const db = await openDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          const store = tx.objectStore(STORE_NAME);
+          const req = store.put(data, KEY_SESSIONS);
+          req.onsuccess = () => resolve();
+          req.onerror = () => reject(req.error);
+        });
+      } catch (e) {
+        console.error("IndexedDB Save Error:", e);
+      }
+    }
+
+    /* --- アプリ用グローバル変数 --- */
+    let sessions = [];
+    let currentSessionId = null;
+    let currentViewMode = 'top';
+    let editingMatchIndex = null;
+    let editingNoteIndex = null;
+    let tempKeyCardImage = null;
+    let currentInputStage = 'qualifier';
+    let currentRecordType = 'normal';
+    let activeModalId = null;
+
+    function resizeImage(fileOrDataUrl, maxWidth, maxHeight, callback) {
+      const img = new Image();
+      img.onload = function() {
+        let width = img.width;
+        let height = img.height;
+
+        if (width > maxWidth || height > maxHeight) {
+          if (width / height > maxWidth / maxHeight) {
+            height = Math.round((height * maxWidth) / width);
+            width = maxWidth;
+          } else {
+            width = Math.round((width * maxHeight) / height);
+            height = maxHeight;
+          }
+        }
+
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, width, height);
+
+        const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.7);
+        callback(compressedDataUrl);
+      };
+      if (typeof fileOrDataUrl === 'string') {
+        img.src = fileOrDataUrl;
+      } else {
+        const reader = new FileReader();
+        reader.onload = function(e) { img.src = e.target.result; };
+        reader.readAsDataURL(fileOrDataUrl);
+      }
+    }
+
+    /* 初期化処理（localStorageからの自動移行含む） */
+    async function initApp() {
+      let idbData = await loadSessionsFromIDB();
+      
+      if (!idbData) {
+        const localData = localStorage.getItem('dm_sessions');
+        if (localData) {
+          try {
+            idbData = JSON.parse(localData);
+            await saveSessionsToIDB(idbData);
+            localStorage.removeItem('dm_sessions');
+          } catch(e) {
+            console.error(e);
+          }
+        }
+      }
+
+      sessions = idbData || [];
+
+      document.getElementById('inputSessionDate').valueAsDate = new Date();
+      history.replaceState({ page: 'top' }, '', '');
+      renderSessionList();
+    }
+
+    initApp();
+
+    let lastScrollTop = 0;
+    const fabContainer = document.getElementById('bottomActionsContainer');
+    window.addEventListener('scroll', function() {
+      let st = window.pageYOffset || document.documentElement.scrollTop;
+      if (st > lastScrollTop && st > 50) {
+        fabContainer.classList.add('hidden');
+      } else {
+        fabContainer.classList.remove('hidden');
+      }
+      lastScrollTop = st <= 0 ? 0 : st;
+    }, false);
+
+    window.addEventListener('popstate', function(event) {
+      if (activeModalId) {
+        const modalEl = document.getElementById(activeModalId);
+        if (modalEl) modalEl.style.display = 'none';
+        activeModalId = null;
+        return;
+      }
+      
+      if (event.state && event.state.page === 'detail') {
+        currentSessionId = event.state.sessionId;
+        currentViewMode = 'detail';
+        document.getElementById('viewTopContainer').style.display = 'none';
+        document.getElementById('viewSessionDetail').style.display = 'block';
+        document.getElementById('backBtn').style.display = 'block';
+        const session = sessions.find(s => s.id === currentSessionId);
+        if (session) {
+          document.getElementById('pageTitle').innerText = session.name;
+          renderSessionDetail();
+        }
+      } else {
+        currentViewMode = 'top';
+        currentSessionId = null;
+        document.getElementById('viewTopContainer').style.display = 'block';
+        document.getElementById('viewSessionDetail').style.display = 'none';
+        document.getElementById('backBtn').style.display = 'none';
+        document.getElementById('pageTitle').innerText = '𝗥𝗘𝗦𝗨𝗟𝗧 𝗟𝗢𝗚';
+        renderSessionList();
+      }
+    });
+
+    function goBackToPrevious() {
+      window.history.back();
+    }
+
+    function switchMainTab(tabName) {
+      const tabList = document.getElementById('tabSessionList');
+      const tabShare = document.getElementById('tabDeckShare');
+      const subList = document.getElementById('subViewSessionList');
+      const subShare = document.getElementById('subViewDeckShare');
+
+      if (tabName === 'list') {
+        tabList.classList.add('active');
+        tabShare.classList.remove('active');
+        subList.style.display = 'block';
+        subShare.style.display = 'none';
+        renderSessionList();
+      } else {
+        tabShare.classList.add('active');
+        tabList.classList.remove('active');
+        subShare.style.display = 'block';
+        subList.style.display = 'none';
+        renderDeckShareView();
+      }
+    }
+
+    function showSessionDetail(sessionId) {
+      currentSessionId = sessionId;
+      currentViewMode = 'detail';
+      document.getElementById('viewTopContainer').style.display = 'none';
+      document.getElementById('viewSessionDetail').style.display = 'block';
+      document.getElementById('backBtn').style.display = 'block';
+      
+      const session = sessions.find(s => s.id === sessionId);
+      if (session) {
+        document.getElementById('pageTitle').innerText = session.name;
+        renderSessionDetail();
+      }
+
+      history.pushState({ page: 'detail', sessionId: sessionId }, '', '');
+    }
+
+    function handleFabClick() {
+      if (currentViewMode === 'detail') {
+        openAddMatchModal();
+      } else {
+        openModal('modalCreateSession');
+      }
+    }
+
+    function openModal(id) {
+      activeModalId = id;
+      document.getElementById(id).style.display = 'flex';
+      history.pushState({ modal: id }, '', '');
+    }
+
+    function closeModal(id) {
+      const modalEl = document.getElementById(id);
+      if (modalEl && modalEl.style.display !== 'none') {
+        modalEl.style.display = 'none';
+        activeModalId = null;
+      }
+    }
+
+    function handleOverlayClick(e, id) { 
+      if (e.target.id === id) {
+        closeModal(id);
+      } 
+    }
+
+    function switchStage(stage) {
+      currentInputStage = stage;
+      const tabQ = document.getElementById('tabQualifier');
+      const tabF = document.getElementById('tabFinal');
+      const finalGroup = document.getElementById('finalRoundGroup');
+
+      if (stage === 'qualifier') {
+        tabQ.classList.add('active');
+        tabF.classList.remove('active');
+        finalGroup.style.display = 'none';
+      } else {
+        tabF.classList.add('active');
+        tabQ.classList.remove('active');
+        finalGroup.style.display = 'block';
+      }
+    }
+
+    function switchRecordType(type) {
+      currentRecordType = type;
+      const btnNormal = document.getElementById('recordTypeNormal');
+      const btnBye = document.getElementById('recordTypeBye');
+      const oppDeckGroup = document.getElementById('oppDeckGroup');
+      const colorSettingsGroup = document.getElementById('colorSettingsGroup');
+      const keycardGroup = document.getElementById('keycardGroup');
+      const turnGroup = document.getElementById('turnGroup');
+      const resultGroup = document.getElementById('resultGroup');
+
+      if (type === 'normal') {
+        btnNormal.className = 'segment-btn active-win';
+        btnBye.className = 'segment-btn';
+        oppDeckGroup.style.display = 'block';
+        colorSettingsGroup.style.display = 'block';
+        keycardGroup.style.display = 'block';
+        turnGroup.style.display = 'block';
+        resultGroup.style.display = 'block';
+      } else {
+        btnBye.className = 'segment-btn active-bye';
+        btnNormal.className = 'segment-btn';
+        oppDeckGroup.style.display = 'none';
+        colorSettingsGroup.style.display = 'none';
+        keycardGroup.style.display = 'none';
+        turnGroup.style.display = 'none';
+        resultGroup.style.display = 'none';
+      }
+    }
+
+    function setTurnValue(turnVal) {
+      document.getElementById('selectTurn').value = turnVal;
+      const btnFirst = document.getElementById('turnBtnFirst');
+      const btnSecond = document.getElementById('turnBtnSecond');
+      
+      btnFirst.className = 'segment-btn';
+      btnSecond.className = 'segment-btn';
+
+      if (turnVal === '先攻') {
+        btnFirst.classList.add('active-first');
+      } else {
+        btnSecond.classList.add('active-second');
+      }
+    }
+
+    function setResultValue(resultVal) {
+      document.getElementById('selectResult').value = resultVal;
+      const btnWin = document.getElementById('resultBtnWin');
+      const btnDraw = document.getElementById('resultBtnDraw');
+      const btnLose = document.getElementById('resultBtnLose');
+      
+      btnWin.className = 'segment-btn';
+      btnDraw.className = 'segment-btn';
+      btnLose.className = 'segment-btn';
+
+      if (resultVal === 'WIN') {
+        btnWin.classList.add('active-win');
+      } else if (resultVal === 'DRAW') {
+        btnDraw.classList.add('active-draw');
+      } else {
+        btnLose.classList.add('active-lose');
+      }
+    }
+
+    async function createSession() {
+      const name = document.getElementById('inputSessionName').value.trim() || 'フリー対戦';
+      const rawDate = document.getElementById('inputSessionDate').value || new Date().toISOString().split('T')[0];
+      const date = rawDate.replace(/-/g, '.');
+
+      const newSession = { id: Date.now(), name, date, deckImage: null, matches: [] };
+      sessions.unshift(newSession);
+      await saveData();
+      
+      closeModal('modalCreateSession');
+      document.getElementById('inputSessionName').value = '';
+      showSessionDetail(newSession.id);
+    }
+
+    async function deleteSession(id, event) {
+      if (event) event.stopPropagation();
+      if (confirm('この大会記録を削除しますか？')) {
+        sessions = sessions.filter(s => s.id !== id);
+        await saveData();
+        renderSessionList();
+      }
+    }
+
+    async function deleteCurrentSession() {
+      if (confirm('この大会記録を削除しますか？')) {
+        sessions = sessions.filter(s => s.id !== currentSessionId);
+        await saveData();
+        window.history.back();
+      }
+    }
+
+    function triggerDeckImageUpload() { document.getElementById('deckFileInput').click(); }
+
+    function handleDeckImageSelected(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      resizeImage(file, 800, 800, async function(compressedDataUrl) {
+        const session = sessions.find(s => s.id === currentSessionId);
+        if (session) {
+          session.deckImage = compressedDataUrl;
+          await saveData();
+          renderSessionDetail();
+        }
+      });
+    }
+
+    function handleKeyCardImageSelected(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      resizeImage(file, 300, 400, function(compressedDataUrl) {
+        tempKeyCardImage = compressedDataUrl;
+        updateKeyCardPreview();
+      });
+    }
+
+    function removeKeyCardImage() {
+      tempKeyCardImage = null;
+      document.getElementById('keycardFileInput').value = '';
+      updateKeyCardPreview();
+    }
+
+    function updateKeyCardPreview() {
+      const thumb = document.getElementById('keycardThumbView');
+      const rmBtn = document.getElementById('keycardRemoveBtn');
+      if (tempKeyCardImage) {
+        thumb.innerHTML = `<img src="${tempKeyCardImage}" style="width:100%; height:100%; object-fit:cover; border-radius:4px;">`;
+        rmBtn.style.display = 'inline-block';
+      } else {
+        thumb.innerHTML = 'なし';
+        rmBtn.style.display = 'none';
+      }
+    }
+
+    function openSavedImagesModal() {
+      const container = document.getElementById('savedImagesGridContainer');
+      container.innerHTML = '';
+
+      const uniqueImages = new Set();
+      sessions.forEach(s => {
+        s.matches.forEach(m => {
+          if (m.keyCard) uniqueImages.add(m.keyCard);
+        });
+      });
+
+      if (uniqueImages.size === 0) {
+        container.innerHTML = `<div style="grid-column: span 4; text-align: center; color: #888; font-size: 13px; padding: 20px;">保存されたキーカード画像がまだありません</div>`;
+      } else {
+        uniqueImages.forEach(imgData => {
+          const item = document.createElement('div');
+          item.className = 'saved-image-item';
+          item.innerHTML = `<img src="${imgData}" alt="ストック画像">`;
+          item.onclick = () => {
+            tempKeyCardImage = imgData;
+            updateKeyCardPreview();
+            document.getElementById('modalSavedImages').style.display = 'none';
+            openModal('modalAddMatch');
+          };
+          container.appendChild(item);
+        });
+      }
+
+      document.getElementById('modalAddMatch').style.display = 'none';
+      openModal('modalSavedImages');
+    }
+
+    function closeSavedImagesModal() {
+      document.getElementById('modalSavedImages').style.display = 'none';
+      openModal('modalAddMatch');
+    }
+
+    function handleSavedImagesOverlayClick(e) {
+      if (e.target.id === 'modalSavedImages') {
+        closeSavedImagesModal();
+      }
+    }
+
+    function toggleManualColorInputs() {
+      const isChecked = document.getElementById('toggleManualColor').checked;
+      const container = document.getElementById('manualColorContainer');
+      if (isChecked) {
+        container.style.opacity = '1';
+        container.style.pointerEvents = 'auto';
+      } else {
+        container.style.opacity = '0.5';
+        container.style.pointerEvents = 'none';
+        document.querySelectorAll('input[name="manualColor"]').forEach(cb => cb.checked = false);
+      }
+    }
+
+    function updatePastDeckSuggestions() {
+      const datalist = document.getElementById('pastDeckNames');
+      datalist.innerHTML = '';
+      
+      const uniqueDecks = new Set();
+      sessions.forEach(s => {
+        s.matches.forEach(m => {
+          if (m.oppDeck && !m.isBye) uniqueDecks.add(m.oppDeck.trim());
+        });
+      });
+
+      uniqueDecks.forEach(deckName => {
+        const option = document.createElement('option');
+        option.value = deckName;
+        datalist.appendChild(option);
+      });
+    }
+
+    function openAddMatchModal(index = null) {
+      editingMatchIndex = index;
+      document.getElementById('toggleManualColor').checked = false;
+      toggleManualColorInputs();
+      document.querySelectorAll('input[name="manualColor"]').forEach(cb => cb.checked = false);
+      
+      updatePastDeckSuggestions();
+
+      if (index === null) {
+        document.getElementById('matchModalTitle').innerText = '対戦結果を追加';
+        switchStage('qualifier');
+        switchRecordType('normal');
+        document.getElementById('selectFinalRound').value = '本戦1回戦';
+        document.getElementById('inputOppDeck').value = '';
+        setTurnValue('先攻');
+        setResultValue('WIN');
+        document.getElementById('btnDeleteMatch').style.display = 'none';
+        tempKeyCardImage = null;
+      } else {
+        const session = sessions.find(s => s.id === currentSessionId);
+        const m = session.matches[index];
+        document.getElementById('matchModalTitle').innerText = `第${index + 1}回戦を編集`;
+        
+        switchStage(m.stage || 'qualifier');
+        if (m.stage === 'final' && m.finalRoundName) {
+          document.getElementById('selectFinalRound').value = m.finalRoundName;
+        }
+
+        if (m.isBye) {
+          switchRecordType('bye');
+        } else {
+          switchRecordType('normal');
+          document.getElementById('inputOppDeck').value = m.oppDeck;
+          setTurnValue(m.turn);
+          setResultValue(m.result);
+          tempKeyCardImage = m.keyCard || null;
+
+          if (m.manualColors && m.manualColors.length > 0) {
+            document.getElementById('toggleManualColor').checked = true;
+            toggleManualColorInputs();
+            document.querySelectorAll('input[name="manualColor"]').forEach(cb => {
+              if (m.manualColors.includes(cb.value)) cb.checked = true;
+            });
+          }
+        }
+        document.getElementById('btnDeleteMatch').style.display = 'block';
+      }
+      updateKeyCardPreview();
+      openModal('modalAddMatch');
+    }
+
+    async function saveMatch() {
+      const finalRoundName = document.getElementById('selectFinalRound').value;
+      const session = sessions.find(s => s.id === currentSessionId);
+
+      let matchData;
+      const existingNote = (editingMatchIndex !== null && session && session.matches[editingMatchIndex]) ? session.matches[editingMatchIndex].note || '' : '';
+
+      if (currentRecordType === 'bye') {
+        matchData = {
+          stage: currentInputStage,
+          finalRoundName: currentInputStage === 'final' ? finalRoundName : null,
+          isBye: true,
+          oppDeck: '不戦勝',
+          turn: '-',
+          result: 'WIN',
+          note: existingNote,
+          keyCard: null,
+          manualColors: []
+        };
+      } else {
+        const oppDeck = document.getElementById('inputOppDeck').value.trim();
+        const turn = document.getElementById('selectTurn').value;
+        const result = document.getElementById('selectResult').value;
+
+        let manualColors = [];
+        const isManualChecked = document.getElementById('toggleManualColor').checked;
+        if (isManualChecked) {
+          document.querySelectorAll('input[name="manualColor"]:checked').forEach(cb => {
+            manualColors.push(cb.value);
+          });
+        }
+
+        if (!oppDeck) return alert('相手のデッキ名を入力してください');
+
+        matchData = { 
+          stage: currentInputStage,
+          finalRoundName: currentInputStage === 'final' ? finalRoundName : null,
+          isBye: false,
+          oppDeck, 
+          turn, 
+          result, 
+          note: existingNote, 
+          keyCard: tempKeyCardImage, 
+          manualColors 
+        };
+      }
+
+      if (session) {
+        if (editingMatchIndex === null) session.matches.push(matchData);
+        else session.matches[editingMatchIndex] = matchData;
+        await saveData();
+        renderSessionDetail();
+      }
+      closeModal('modalAddMatch');
+    }
+
+    async function deleteMatch() {
+      if (editingMatchIndex === null) return;
+      if (confirm('この対戦記録を削除しますか？')) {
+        const session = sessions.find(s => s.id === currentSessionId);
+        if (session) {
+          session.matches.splice(editingMatchIndex, 1);
+          await saveData();
+          renderSessionDetail();
+        }
+        closeModal('modalAddMatch');
+      }
+    }
+
+    function openNoteModal(roundIndex) {
+      editingNoteIndex = roundIndex;
+      const session = sessions.find(s => s.id === currentSessionId);
+      if (!session || !session.matches[roundIndex]) return;
+
+      document.getElementById('noteModalTitle').innerText = `第${roundIndex + 1}回戦 メモ`;
+      document.getElementById('noteModalArea').value = session.matches[roundIndex].note || '';
+      openModal('modalViewNote');
+    }
+
+    async function saveNote() {
+      if (editingNoteIndex === null) return;
+      const session = sessions.find(s => s.id === currentSessionId);
+      if (session && session.matches[editingNoteIndex]) {
+        session.matches[editingNoteIndex].note = document.getElementById('noteModalArea').value.trim();
+        await saveData();
+        renderSessionDetail();
+      }
+      closeModal('modalViewNote');
+    }
+
+    function clearNote() {
+      document.getElementById('noteModalArea').value = '';
+      saveNote();
+    }
+
+    function renderSessionList() {
+      const container = document.getElementById('sessionListContainer');
+      container.innerHTML = '';
+
+      let totalMatches = 0;
+      let totalWins = 0;
+      let totalLoses = 0;
+      let totalDraws = 0;
+      let totalFirst = 0;
+      let totalSecond = 0;
+
+      if (sessions.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <p>まだ記録された大会がありません</p>
+            <p style="font-size:12px; font-weight:600; color:#ffffff; text-shadow:0 1px 2px rgba(0,0,0,0.8);">右下の「＋」ボタンから新しい大会を作成できます</p>
+          </div>`;
+      } else {
+        const sortedSessions = [...sessions].sort((a, b) => {
+          const dateA = a.date.replace(/\./g, '-');
+          const dateB = b.date.replace(/\./g, '-');
+          return new Date(dateB) - new Date(dateA);
+        });
+
+        sortedSessions.forEach(s => {
+          const wins = s.matches.filter(m => m.result === 'WIN').length;
+          const loses = s.matches.filter(m => m.result === 'LOSE').length;
+          const draws = s.matches.filter(m => m.result === 'DRAW').length;
+          const matchCount = s.matches.length;
+
+          s.matches.forEach(m => {
+            if (!m.isBye) {
+              if (m.turn === '先攻') totalFirst++;
+              else if (m.turn === '後攻') totalSecond++;
+            }
+          });
+
+          totalMatches += matchCount;
+          totalWins += wins;
+          totalLoses += loses;
+          totalDraws += draws;
+
+          const recordText = draws > 0 ? `${wins}-${loses}-${draws}` : `${wins}-${loses}`;
+
+          const item = document.createElement('div');
+          item.className = 'session-item';
+          item.onclick = () => showSessionDetail(s.id);
+          item.innerHTML = `
+            <div class="session-info">
+              <div class="session-name">${s.name}</div>
+              <div class="session-sub">${s.date} / ${matchCount}試合</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <div class="session-badge">${matchCount > 0 ? recordText : '-'}</div>
+              <button class="del-btn" onclick="deleteSession(${s.id}, event)">🗑</button>
+            </div>
+          `;
+          container.appendChild(item);
+        });
+      }
+
+      document.getElementById('statTotalSessions').innerText = sessions.length;
+      document.getElementById('statTotalMatches').innerText = totalMatches;
+      document.getElementById('statTotalRecord').innerText = `${totalWins}-${totalLoses}-${totalDraws}`;
+      document.getElementById('statTurnRecord').innerText = `${totalFirst}-${totalSecond}`;
+    }
+
+    function resetDeckShareFilter() {
+      document.getElementById('filterStartDate').value = '';
+      document.getElementById('filterEndDate').value = '';
+      renderDeckShareView();
+    }
+
+    function openDeckHistoryModal(deckName) {
+      const startDateVal = document.getElementById('filterStartDate').value;
+      const endDateVal = document.getElementById('filterEndDate').value;
+      let startDate = startDateVal ? new Date(startDateVal) : null;
+      let endDate = endDateVal ? new Date(endDateVal) : null;
+      if (startDate) startDate.setHours(0, 0, 0, 0);
+      if (endDate) endDate.setHours(23, 59, 59, 999);
+
+      document.getElementById('deckHistoryModalTitle').innerText = `${deckName} との対戦履歴`;
+      const container = document.getElementById('deckHistoryListContainer');
+      container.innerHTML = '';
+
+      let historyMatches = [];
+
+      sessions.forEach(s => {
+        const sessionDateStr = s.date.replace(/\./g, '-');
+        const sessionDate = new Date(sessionDateStr);
+        sessionDate.setHours(12, 0, 0, 0);
+
+        if (startDate && sessionDate < startDate) return;
+        if (endDate && sessionDate > endDate) return;
+
+        s.matches.forEach((m, idx) => {
+          if (!m.isBye && m.oppDeck && m.oppDeck.trim() === deckName) {
+            historyMatches.push({
+              sessionName: s.name,
+              sessionDate: s.date,
+              sessionId: s.id,
+              match: m,
+              roundIndex: idx + 1
+            });
+          }
+        });
+      });
+
+      if (historyMatches.length === 0) {
+        container.innerHTML = `<div style="text-align: center; color: #888; font-size: 13px; padding: 20px;">指定した期間の対戦履歴がありません</div>`;
+      } else {
+        historyMatches.sort((a, b) => new Date(b.sessionDate.replace(/\./g, '-')) - new Date(a.sessionDate.replace(/\./g, '-')));
+
+        historyMatches.forEach(item => {
+          const m = item.match;
+          let resultClass = 'win';
+          if (m.result === 'LOSE') resultClass = 'lose';
+          if (m.result === 'DRAW') resultClass = 'draw';
+
+          const roundText = (m.stage === 'final' && m.finalRoundName) ? m.finalRoundName : `第${item.roundIndex}回戦`;
+
+          const elem = document.createElement('div');
+          elem.className = 'deck-history-item';
+          elem.onclick = () => {
+            closeModal('modalDeckHistory');
+            showSessionDetail(item.sessionId);
+          };
+          elem.innerHTML = `
+            <div class="deck-history-info">
+              <div class="deck-history-date">${item.sessionDate} / ${roundText}</div>
+              <div class="deck-history-session">${item.sessionName}</div>
+              <div class="deck-history-meta">条件: ${m.turn}${m.note ? ' / メモあり' : ''}</div>
+            </div>
+            <div>
+              <span class="${resultClass}">${m.result}</span>
+            </div>
+          `;
+          container.appendChild(elem);
+        });
+      }
+
+      openModal('modalDeckHistory');
+    }
+
+    function renderDeckShareView() {
+      const startDateVal = document.getElementById('filterStartDate').value;
+      const endDateVal = document.getElementById('filterEndDate').value;
+
+      let startDate = startDateVal ? new Date(startDateVal) : null;
+      let endDate = endDateVal ? new Date(endDateVal) : null;
+      if (startDate) startDate.setHours(0, 0, 0, 0);
+      if (endDate) endDate.setHours(23, 59, 59, 999);
+
+      let titleText = "対戦デッキ別データ ";
+      if (startDateVal && endDateVal) {
+        titleText = `対戦デッキ別データ (${startDateVal.replace(/-/g, '.')} 〜 ${endDateVal.replace(/-/g, '.')})`;
+      } else if (startDateVal) {
+        titleText = `対戦デッキ別データ (${startDateVal.replace(/-/g, '.')} 以降)`;
+      } else if (endDateVal) {
+        titleText = `対戦デッキ別データ (~ ${endDateVal.replace(/-/g, '.')})`;
+      }
+      document.getElementById('deckShareSummaryTitle').innerText = titleText;
+
+      let totalMatches = 0;
+      let deckStats = {};
+
+      sessions.forEach(s => {
+        const sessionDateStr = s.date.replace(/\./g, '-');
+        const sessionDate = new Date(sessionDateStr);
+        sessionDate.setHours(12, 0, 0, 0);
+
+        if (startDate && sessionDate < startDate) return;
+        if (endDate && sessionDate > endDate) return;
+
+        s.matches.forEach(m => {
+          if (!m.isBye && m.oppDeck) {
+            const dName = m.oppDeck.trim();
+            if (!deckStats[dName]) {
+              deckStats[dName] = { 
+                count: 0, 
+                wins: 0, 
+                loses: 0, 
+                draws: 0, 
+                keyCard: null,
+                firstWins: 0, firstLoses: 0, firstDraws: 0,
+                secondWins: 0, secondLoses: 0, secondDraws: 0
+              };
+            }
+            deckStats[dName].count++;
+            if (m.result === 'WIN') deckStats[dName].wins++;
+            else if (m.result === 'LOSE') deckStats[dName].loses++;
+            else if (m.result === 'DRAW') deckStats[dName].draws++;
+
+            if (m.turn === '先攻') {
+              if (m.result === 'WIN') deckStats[dName].firstWins++;
+              else if (m.result === 'LOSE') deckStats[dName].firstLoses++;
+              else if (m.result === 'DRAW') deckStats[dName].firstDraws++;
+            } else if (m.turn === '後攻') {
+              if (m.result === 'WIN') deckStats[dName].secondWins++;
+              else if (m.result === 'LOSE') deckStats[dName].secondLoses++;
+              else if (m.result === 'DRAW') deckStats[dName].secondDraws++;
+            }
+
+            if (m.keyCard && !deckStats[dName].keyCard) {
+              deckStats[dName].keyCard = m.keyCard;
+            }
+
+            totalMatches++;
+          }
+        });
+      });
+
+      const container = document.getElementById('deckShareListContainer');
+      container.innerHTML = '';
+
+      if (totalMatches === 0) {
+        container.innerHTML = `<div style="text-align: center; color: #888; font-size: 13px; padding: 20px;">指定した期間に対戦データがありません</div>`;
+        return;
+      }
+
+      const sortedDecks = Object.entries(deckStats).sort((a, b) => b[1].count - a[1].count);
+
+      sortedDecks.forEach(([deckName, data]) => {
+        const recordStr = data.draws > 0 ? `${data.wins}勝 ${data.loses}敗 ${data.draws}分` : `${data.wins}勝 ${data.loses}敗`;
+        const firstRecordStr = (data.firstDraws > 0) ? `${data.firstWins}-${data.firstLoses}-${data.firstDraws}` : `${data.firstWins}-${data.firstLoses}`;
+        const secondRecordStr = (data.secondDraws > 0) ? `${data.secondWins}-${data.secondLoses}-${data.secondDraws}` : `${data.secondWins}-${data.secondLoses}`;
+        
+        const thumbHtml = data.keyCard 
+          ? `<img src="${data.keyCard}" class="deck-share-thumb" alt="キーカード">` 
+          : `<div class="deck-share-thumb">無</div>`;
+
+        const shareItem = document.createElement('div');
+        shareItem.className = 'deck-share-item';
+        shareItem.onclick = () => openDeckHistoryModal(deckName);
+        shareItem.innerHTML = `
+          <div class="deck-share-top-row">
+            <div class="deck-share-left">
+              ${thumbHtml}
+              <div class="deck-share-info">
+                <span style="font-weight: 600; color: #ffffff;">${deckName}</span>
+              </div>
+            </div>
+            <span style="font-size: 13px; font-weight: 600; color: #00e5ff; white-space: nowrap;">総数: ${data.count}回</span>
+          </div>
+          <div class="deck-share-details-grid">
+            <span>トータル: ${recordStr}</span>
+            <span>先行: ${data.firstWins + data.firstLoses + data.firstDraws}戦 (${firstRecordStr})</span>
+            <span></span>
+            <span>後攻: ${data.secondWins + data.secondLoses + data.secondDraws}戦 (${secondRecordStr})</span>
+          </div>
+        `;
+        container.appendChild(shareItem);
+      });
+    }
+
+    function renderSessionDetail() {
+      const session = sessions.find(s => s.id === currentSessionId);
+      if (!session) return;
+
+      document.getElementById('dispEventNameExport').innerText = session.name;
+      document.getElementById('dispEventDate').innerText = session.date.replace(/-/g, '.');
+
+      const imgDisplay = document.getElementById('deckImageDisplay');
+      if (session.deckImage) {
+        imgDisplay.innerHTML = `<img src="${session.deckImage}" alt="デッキレシピ">`;
+      } else {
+        imgDisplay.innerHTML = `<div class="deck-image-placeholder">📷 デッキ画像を登録（タップ）</div>`;
+      }
+
+      const tbody = document.getElementById('matchRows');
+      tbody.innerHTML = '';
+      let wins = 0;
+      let loses = 0;
+      let draws = 0;
+
+      session.matches.forEach((m, index) => {
+        if (m.result === 'WIN') wins++;
+        else if (m.result === 'LOSE') loses++;
+        else if (m.result === 'DRAW') draws++;
+        
+        let turnHtml = '';
+        if (m.isBye) {
+          turnHtml = `<span class="turn-badge bye-turn">不戦勝</span>`;
+        } else {
+          const turnClass = m.turn === '先攻' ? 'first-turn' : 'second-turn';
+          turnHtml = `<span class="turn-badge ${turnClass}">${m.turn}</span>`;
+        }
+
+        let resultClass = 'win';
+        if (m.result === 'LOSE') resultClass = 'lose';
+        if (m.result === 'DRAW') resultClass = 'draw';
+
+        let oppContentHtml = '';
+        if (m.isBye) {
+          oppContentHtml = `<span style="font-size: 12px; font-weight: 600; color: #b19cd9; text-shadow: 0 1px 2px rgba(0,0,0,0.8); padding-left: 4px;">不戦勝</span>`;
+        } else {
+          const keyCardImgHtml = m.keyCard ? `<img src="${m.keyCard}" class="keycard-thumb" alt="キーカード">` : '';
+          oppContentHtml = `
+            <div class="opp-cell-content">
+              ${keyCardImgHtml}
+              ${getDeckBadgeHtml(m)}
+            </div>`;
+        }
+
+        let roundCellHtml = '';
+        if (m.stage === 'final' && m.finalRoundName) {
+          roundCellHtml = `
+            <div class="round-cell-content">
+              <span class="round-badge">${index + 1}</span>
+              <span class="final-badge-label">${m.finalRoundName}</span>
+            </div>`;
+        } else {
+          roundCellHtml = `<span class="round-badge">${index + 1}</span>`;
+        }
+
+        const row = `<tr>
+          <td class="col-round">${roundCellHtml}</td>
+          <td class="col-turn">${turnHtml}</td>
+          <td class="col-opp" onclick="openAddMatchModal(${index})">
+            ${oppContentHtml}
+          </td>
+          <td class="col-result">
+            <div class="result-container">
+              <span class="${resultClass}">${m.isBye ? 'WIN' : m.result}</span>
+              <button class="note-btn" onclick="openNoteModal(${index})" title="メモ編集">📝</button>
+            </div>
+          </td>
+        </tr>`;
+        tbody.innerHTML += row;
+      });
+
+      document.getElementById('dispScore').innerText = draws > 0 ? `${wins} - ${loses} - ${draws}` : `${wins} - ${loses}`;
+    }
+
+    const COLOR_HIKARI = { id: 1, name: '光', code: '#f5e676' };
+    const COLOR_MIZU   = { id: 2, name: '水', code: '#2196f3' };
+    const COLOR_YAMI   = { id: 3, name: '闇', code: '#9c27b0' };
+    const COLOR_HI     = { id: 4, name: '火', code: '#f44336' };
+    const COLOR_SHIZEN = { id: 5, name: '自然', code: '#4caf50' };
+    const COLORLESS = '#ffffff';
+
+    function getDeckBadgeHtml(match) {
+      const deckName = match.oppDeck;
+      const name = deckName.toLowerCase();
+      const detectedColors = new Set();
+
+      if (match.manualColors && match.manualColors.length > 0) {
+        match.manualColors.forEach(colName => {
+          if (colName === '光') detectedColors.add(COLOR_HIKARI);
+          if (colName === '水') detectedColors.add(COLOR_MIZU);
+          if (colName === '闇') detectedColors.add(COLOR_YAMI);
+          if (colName === '火') detectedColors.add(COLOR_HI);
+          if (colName === '自然') detectedColors.add(COLOR_SHIZEN);
+        });
+      } else {
+        if (name.includes('アナ')) { detectedColors.add(COLOR_MIZU); detectedColors.add(COLOR_YAMI); detectedColors.add(COLOR_SHIZEN); }
+        if (name.includes('シータ')) { detectedColors.add(COLOR_HI); detectedColors.add(COLOR_MIZU); detectedColors.add(COLOR_SHIZEN); }
+        if (name.includes('リース')) { detectedColors.add(COLOR_HIKARI); detectedColors.add(COLOR_HI); detectedColors.add(COLOR_SHIZEN); }
+        if (name.includes('デアリ')) { detectedColors.add(COLOR_YAMI); detectedColors.add(COLOR_HI); detectedColors.add(COLOR_SHIZEN); }
+        if (name.includes('ドロマー')) { detectedColors.add(COLOR_HIKARI); detectedColors.add(COLOR_MIZU); detectedColors.add(COLOR_YAMI); }
+        if (name.includes('ネクラ')) { detectedColors.add(COLOR_HIKARI); detectedColors.add(COLOR_YAMI); detectedColors.add(COLOR_SHIZEN); }
+        if (name.includes('ラッカ')) { detectedColors.add(COLOR_HIKARI); detectedColors.add(COLOR_MIZU); detectedColors.add(COLOR_HI); }
+        if (name.includes('トリーヴァ')) { detectedColors.add(COLOR_HIKARI); detectedColors.add(COLOR_SHIZEN); detectedColors.add(COLOR_MIZU); }
+        if (name.includes('デイガ')) { detectedColors.add(COLOR_HI); detectedColors.add(COLOR_YAMI); detectedColors.add(COLOR_HIKARI); }
+        if (name.includes('クローシス')) { detectedColors.add(COLOR_MIZU); detectedColors.add(COLOR_YAMI); detectedColors.add(COLOR_HI); }
+        if (name.includes('5c')) { [COLOR_HIKARI, COLOR_MIZU, COLOR_YAMI, COLOR_HI, COLOR_SHIZEN].forEach(c => detectedColors.add(c)); }
+
+        if (deckName.includes('光') || deckName.includes('白')) detectedColors.add(COLOR_HIKARI);
+        if (deckName.includes('水') || deckName.includes('青')) detectedColors.add(COLOR_MIZU);
+        if (deckName.includes('闇') || deckName.includes('黒') || deckName.includes('アビス')) detectedColors.add(COLOR_YAMI);
+        if (deckName.includes('火') || deckName.includes('赤')) detectedColors.add(COLOR_HI);
+        if (deckName.includes('自然') || deckName.includes('緑')) detectedColors.add(COLOR_SHIZEN);
+      }
+
+      const sortedColors = Array.from(detectedColors).sort((a, b) => a.id - b.id);
+      let bgStyle = '';
+
+      if (sortedColors.length === 0) {
+        bgStyle = COLORLESS;
+      } else if (sortedColors.length === 1) {
+        bgStyle = sortedColors[0].code;
+      } else {
+        const step = 100 / sortedColors.length;
+        let cssStops = [];
+        sortedColors.forEach((colObj, idx) => {
+          cssStops.push(`${colObj.code} ${idx * step}%`);
+          cssStops.push(`${colObj.code} ${(idx + 1) * step}%`);
+        });
+        bgStyle = `linear-gradient(180deg, ${cssStops.join(', ')})`;
+      }
+
+      return `
+        <div class="deck-badge-container">
+          <div class="deck-color-bar" style="background:${bgStyle};"></div>
+          <span class="deck-name-text">${deckName}</span>
+        </div>`;
+    }
+
+    function generateImage() {
+      const cardPreview = document.getElementById('card-preview');
+      const session = sessions.find(s => s.id === currentSessionId);
+      
+      cardPreview.classList.add('for-export');
+
+      html2canvas(cardPreview, {
+        scale: 2,
+        useCORS: true,
+        backgroundColor: '#1a1528',
+        ignoreElements: (element) => {
+          if (element.classList.contains('note-btn') || element.id === 'deckImageContainer') {
+            return true;
+          }
+          return false;
+        }
+      }).then(canvas => {
+        const link = document.createElement('a');
+        link.download = `対戦記録_${session ? `${session.date}_${session.name}` : ''}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+
+        cardPreview.classList.remove('for-export');
+      }).catch(err => {
+        console.error(err);
+        cardPreview.classList.remove('for-export');
+      });
+    }
+
+
+    /* --- JSON 書き出し / 読み込み --- */
+    function exportSessionsJson() {
+      try {
+        const payload = JSON.stringify(sessions, null, 2);
+        const blob = new Blob([payload], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const today = new Date().toISOString().slice(0, 10);
+        a.href = url;
+        a.download = `result-log-backup-${today}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      } catch (e) {
+        console.error("JSON Export Error:", e);
+        alert('JSONの書き出しに失敗しました。');
+      }
+    }
+
+    function triggerImportSessionsJson() {
+      const input = document.getElementById('importSessionsFileInput');
+      if (input) {
+        input.value = '';
+        input.click();
+      }
+    }
+
+    async function handleImportSessionsJson(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        if (!Array.isArray(parsed)) {
+          alert('読み込めないJSON形式です（大会データの配列ではありません）。');
+          return;
+        }
+        if (sessions.length > 0 && !confirm(`現在の${sessions.length}件の大会データを上書きして、JSON（${parsed.length}件）を読み込みますか？`)) {
+          return;
+        }
+        sessions = parsed;
+        await saveData();
+        renderSessionList();
+        if (currentViewMode === 'detail' && currentSessionId) {
+          const exists = sessions.some(s => s.id === currentSessionId);
+          if (exists) {
+            renderSessionDetail();
+          }
+        }
+        alert(`JSONを読み込みました（${parsed.length}件）。`);
+      } catch (e) {
+        console.error("JSON Import Error:", e);
+        alert('JSONファイルの読み込みに失敗しました。ファイル形式を確認してください。');
+      }
+    }
+
+    /* --- 一定時間離席・スリープ復帰時の再描画＆状態同期 --- */
+    async function recoverFromBackground() {
+      try {
+        const fresh = await loadSessionsFromIDB();
+        if (Array.isArray(fresh)) {
+          sessions = fresh;
+        }
+      } catch (e) {
+        console.error("Background Recovery Error:", e);
+      }
+
+      if (fabContainer) {
+        fabContainer.classList.remove('hidden');
+      }
+
+      if (currentViewMode === 'detail' && currentSessionId) {
+        renderSessionDetail();
+      } else {
+        const shareActive = document.getElementById('tabDeckShare')?.classList.contains('active');
+        if (shareActive) {
+          renderDeckShareView();
+        } else {
+          renderSessionList();
+        }
+      }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        recoverFromBackground();
+      }
+    });
+
+    window.addEventListener('pageshow', (event) => {
+      if (event.persisted) {
+        recoverFromBackground();
+      }
+    });
+
+    async function saveData() { 
+      try {
+        await saveSessionsToIDB(sessions);
+      } catch (e) {
+        console.error("データの保存に失敗しました", e);
+        alert('保存に失敗しました。端末の空き容量を確認してください。');
+      }
+    }
+  </script>
+</body>
+</html>
